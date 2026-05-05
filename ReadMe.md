@@ -1,6 +1,6 @@
-# Notes API (Spring Boot + MongoDB)
+# Spring Data Playground
 
-Simple REST API for managing notes (no UI). Notes are stored in MongoDB.
+Spring Boot playground for studying persistence patterns with MongoDB and PostgreSQL/Hibernate.
 
 ### Features
 
@@ -63,5 +63,5 @@ http://localhost:8080/swagger-ui/index.html#/
 # GitHub
 
 ```bash
-(https://github.com/bdimitry/tech.task_spring_boot_mongodb)
+https://github.com/bdimitry/tech.task_spring_boot_mongodb
 ```

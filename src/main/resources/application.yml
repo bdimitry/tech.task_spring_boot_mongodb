@@ -3,7 +3,7 @@ server:
 
 spring:
   application:
-    name: notes-api
+    name: spring-data-playground
   data:
     mongodb:
       uri: ${MONGODB_URI:mongodb://localhost:27017/notesdb}
