@@ -9,15 +9,32 @@ services:
     volumes:
       - mongo_data:/data/db
 
+  postgres:
+    image: postgres:16
+    container_name: nplusone-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: nplusonedb
+      POSTGRES_USER: notes
+      POSTGRES_PASSWORD: notes
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
   app:
     build: .
     container_name: notes-api
     depends_on:
       - mongo
+      - postgres
     ports:
       - "8080:8080"
     environment:
       MONGODB_URI: mongodb://mongo:27017/notesdb
+      POSTGRES_URL: jdbc:postgresql://postgres:5432/nplusonedb
+      POSTGRES_USER: notes
+      POSTGRES_PASSWORD: notes
 
 volumes:
   mongo_data:
+  postgres_data:

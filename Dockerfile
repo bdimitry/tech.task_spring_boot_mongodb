@@ -4,7 +4,9 @@ WORKDIR /app
 COPY gradlew .
 COPY gradle ./gradle
 COPY build.gradle settings.gradle gradle.properties ./
-RUN chmod +x gradlew
+RUN tr -d '\r' < gradlew > gradlew.unix \
+    && mv gradlew.unix gradlew \
+    && chmod +x gradlew
 
 COPY src ./src
 

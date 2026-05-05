@@ -7,6 +7,18 @@ spring:
   data:
     mongodb:
       uri: ${MONGODB_URI:mongodb://localhost:27017/notesdb}
+      auto-index-creation: true
+  datasource:
+    url: ${POSTGRES_URL:jdbc:postgresql://localhost:5432/nplusonedb}
+    username: ${POSTGRES_USER:notes}
+    password: ${POSTGRES_PASSWORD:notes}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        generate_statistics: true
 
 springdoc:
   api-docs:

@@ -1,0 +1,10 @@
+spring:
+  data:
+    mongodb:
+      uri: ${MONGODB_URI:mongodb://localhost:27017/notesdb_test}
+      auto-index-creation: true
+springdoc:
+  swagger-ui:
+    enabled: false
+  api-docs:
+    enabled: false

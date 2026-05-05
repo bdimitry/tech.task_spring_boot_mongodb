@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="860" viewBox="0 0 1400 860" role="img" aria-labelledby="title desc">
+  <title id="title">Notes API MongoDB schema</title>
+  <desc id="desc">MongoDB notes collection schema, indexes, and common query patterns.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M2,2 L10,6 L2,10 Z" fill="#344054"/>
+    </marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#101828" flood-opacity="0.13"/>
+    </filter>
+    <style>
+      .bg { fill: #f6f8fb; }
+      .title { font: 700 34px Arial, sans-serif; fill: #101828; }
+      .subtitle { font: 400 17px Arial, sans-serif; fill: #475467; }
+      .panel { rx: 22; fill: #ffffff; stroke: #d0d5dd; stroke-width: 2; filter: url(#shadow); }
+      .panel-green { fill: #ecfdf3; stroke: #75e0a7; }
+      .panel-blue { fill: #eff8ff; stroke: #84caff; }
+      .panel-amber { fill: #fffaeb; stroke: #fdb022; }
+      .label { font: 700 22px Arial, sans-serif; fill: #101828; }
+      .section { font: 700 17px Arial, sans-serif; fill: #344054; }
+      .text { font: 400 15px Arial, sans-serif; fill: #475467; }
+      .mono { font: 500 15px Consolas, monospace; fill: #344054; }
+      .field { font: 500 16px Consolas, monospace; fill: #101828; }
+      .muted { font: 400 14px Arial, sans-serif; fill: #667085; }
+      .line { stroke: #e4e7ec; stroke-width: 1.5; }
+      .arrow { stroke: #344054; stroke-width: 2.5; fill: none; marker-end: url(#arrow); }
+      .tag { rx: 13; fill: #ffffff; stroke: #d0d5dd; stroke-width: 1.3; }
+      .tag-text { font: 600 13px Arial, sans-serif; fill: #344054; }
+    </style>
+  </defs>
+
+  <rect class="bg" width="1400" height="860"/>
+  <text x="70" y="70" class="title">Notes API: схема базы данных</text>
+  <text x="70" y="102" class="subtitle">MongoDB database `notesdb`, collection `notes`, документная модель заметки и индексы для основных REST-запросов.</text>
+
+  <rect x="80" y="155" width="470" height="610" class="panel panel-green"/>
+  <text x="120" y="205" class="label">Collection: notes</text>
+  <text x="120" y="236" class="mono">@Document("notes")</text>
+
+  <line x1="120" y1="270" x2="510" y2="270" class="line"/>
+  <text x="120" y="310" class="field">_id / id: String</text>
+  <text x="350" y="310" class="muted">primary key</text>
+  <line x1="120" y1="333" x2="510" y2="333" class="line"/>
+
+  <text x="120" y="373" class="field">userId: String</text>
+  <text x="350" y="373" class="muted">owner scope</text>
+  <line x1="120" y1="396" x2="510" y2="396" class="line"/>
+
+  <text x="120" y="436" class="field">title: String</text>
+  <text x="350" y="436" class="muted">required by DTO</text>
+  <line x1="120" y1="459" x2="510" y2="459" class="line"/>
+
+  <text x="120" y="499" class="field">createdDate: Instant</text>
+  <text x="350" y="499" class="muted">sort desc</text>
+  <line x1="120" y1="522" x2="510" y2="522" class="line"/>
+
+  <text x="120" y="562" class="field">text: String</text>
+  <text x="350" y="562" class="muted">note body</text>
+  <line x1="120" y1="585" x2="510" y2="585" class="line"/>
+
+  <text x="120" y="625" class="field">tags: Set&lt;Tag&gt;</text>
+  <text x="350" y="625" class="muted">array values</text>
+  <rect x="120" y="655" width="88" height="28" class="tag"/>
+  <text x="138" y="674" class="tag-text">BUSINESS</text>
+  <rect x="220" y="655" width="92" height="28" class="tag"/>
+  <text x="238" y="674" class="tag-text">PERSONAL</text>
+  <rect x="324" y="655" width="100" height="28" class="tag"/>
+  <text x="341" y="674" class="tag-text">IMPORTANT</text>
+
+  <rect x="620" y="155" width="330" height="255" class="panel panel-blue"/>
+  <text x="660" y="205" class="label">Indexes</text>
+  <text x="660" y="250" class="section">single-field</text>
+  <text x="660" y="280" class="mono">userId</text>
+  <text x="660" y="325" class="section">compound</text>
+  <text x="660" y="355" class="mono">user_created_idx</text>
+  <text x="660" y="382" class="mono">{ userId: 1, createdDate: -1 }</text>
+
+  <rect x="620" y="455" width="330" height="210" class="panel panel-blue"/>
+  <text x="660" y="505" class="label">Tag filter index</text>
+  <text x="660" y="548" class="mono">user_tags_created_idx</text>
+  <text x="660" y="580" class="mono">{ userId: 1,</text>
+  <text x="660" y="607" class="mono">  tags: 1,</text>
+  <text x="660" y="634" class="mono">  createdDate: -1 }</text>
+
+  <rect x="1020" y="155" width="310" height="610" class="panel panel-amber"/>
+  <text x="1060" y="205" class="label">Query patterns</text>
+
+  <text x="1060" y="260" class="section">List notes</text>
+  <text x="1060" y="290" class="mono">findAllByUserId</text>
+  <text x="1060" y="318" class="text">filter: userId</text>
+  <text x="1060" y="344" class="text">sort: createdDate desc</text>
+  <text x="1060" y="370" class="text">page: 0..N, size: 1..100</text>
+
+  <line x1="1060" y1="410" x2="1290" y2="410" class="line"/>
+  <text x="1060" y="455" class="section">List by tag</text>
+  <text x="1060" y="485" class="mono">findAllByUserIdAndTagsContaining</text>
+  <text x="1060" y="513" class="text">filter: userId + tag</text>
+  <text x="1060" y="539" class="text">sort: createdDate desc</text>
+
+  <line x1="1060" y1="580" x2="1290" y2="580" class="line"/>
+  <text x="1060" y="625" class="section">Single note operations</text>
+  <text x="1060" y="655" class="mono">findByIdAndUserId</text>
+  <text x="1060" y="681" class="mono">existsByIdAndUserId</text>
+  <text x="1060" y="707" class="mono">deleteByIdAndUserId</text>
+
+  <path class="arrow" d="M550 374 H600 V282 H620"/>
+  <path class="arrow" d="M550 625 H600 V560 H620"/>
+  <path class="arrow" d="M950 282 H1000 V306 H1020"/>
+  <path class="arrow" d="M950 560 H1000 V498 H1020"/>
+
+  <text x="95" y="815" class="muted">Примечание: MongoDB хранит `tags` как массив enum-значений; Spring Data автоматически мапит `Set&lt;Tag&gt;` в документ.</text>
+</svg>

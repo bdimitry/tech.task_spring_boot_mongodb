@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="940" viewBox="0 0 1600 940" role="img" aria-labelledby="title desc">
+  <title id="title">Notes API before and after batch insert</title>
+  <desc id="desc">Comparison of project architecture before and after adding a batch insert flow.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M2,2 L10,6 L2,10 Z" fill="#344054"/>
+    </marker>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#101828" flood-opacity="0.13"/>
+    </filter>
+    <style>
+      .bg { fill: #f6f8fb; }
+      .title { font: 700 34px Arial, sans-serif; fill: #101828; }
+      .subtitle { font: 400 17px Arial, sans-serif; fill: #475467; }
+      .panel { rx: 26; fill: #ffffff; stroke: #d0d5dd; stroke-width: 2; filter: url(#shadow); }
+      .panel-before { fill: #f8fafc; stroke: #cbd5e1; }
+      .panel-after { fill: #f0fdf4; stroke: #86efac; }
+      .panel-note { fill: #fffaeb; stroke: #fdb022; }
+      .heading { font: 700 26px Arial, sans-serif; fill: #101828; }
+      .label { font: 700 18px Arial, sans-serif; fill: #101828; }
+      .small { font: 400 14px Arial, sans-serif; fill: #475467; }
+      .mono { font: 500 13px Consolas, monospace; fill: #344054; }
+      .box { rx: 12; fill: #ffffff; stroke: #d0d5dd; stroke-width: 2; }
+      .client { fill: #eff8ff; stroke: #84caff; }
+      .controller { fill: #f4f3ff; stroke: #bdb4fe; }
+      .service { fill: #fffaeb; stroke: #fdb022; }
+      .repo { fill: #ecfdf3; stroke: #75e0a7; }
+      .db { fill: #dcfae6; stroke: #47cd89; }
+      .batch { fill: #fff1f3; stroke: #fda4af; }
+      .arrow { stroke: #344054; stroke-width: 2.5; fill: none; marker-end: url(#arrow); }
+      .batch-arrow { stroke: #c01048; stroke-width: 3; fill: none; marker-end: url(#arrow); }
+      .muted-line { stroke: #d0d5dd; stroke-width: 2; stroke-dasharray: 7 7; fill: none; }
+      .pill { rx: 15; fill: #ffffff; stroke: #d0d5dd; stroke-width: 1.4; }
+      .pill-text { font: 600 13px Arial, sans-serif; fill: #344054; }
+      .caption { font: 600 15px Arial, sans-serif; fill: #344054; }
+    </style>
+  </defs>
+
+  <rect class="bg" width="1600" height="940"/>
+  <text x="70" y="70" class="title">Сравнение схемы проекта: до и после batch insert</text>
+  <text x="70" y="102" class="subtitle">Batch insert добавляет новый массовый write-flow, но не меняет базовую структуру MongoDB collection `notes`.</text>
+
+  <rect x="70" y="145" width="700" height="650" class="panel panel-before"/>
+  <text x="110" y="195" class="heading">До</text>
+  <text x="110" y="225" class="small">Один HTTP-запрос создает одну заметку.</text>
+
+  <rect x="115" y="290" width="170" height="82" class="box client"/>
+  <text x="145" y="323" class="label">HTTP client</text>
+  <text x="145" y="349" class="mono">POST /notes</text>
+
+  <rect x="350" y="290" width="190" height="82" class="box controller"/>
+  <text x="380" y="323" class="label">NoteController</text>
+  <text x="380" y="349" class="small">single create</text>
+
+  <rect x="590" y="290" width="130" height="82" class="box batch"/>
+  <text x="618" y="323" class="label">DTO</text>
+  <text x="610" y="349" class="mono">NoteRequest</text>
+
+  <rect x="350" y="455" width="190" height="82" class="box service"/>
+  <text x="380" y="488" class="label">NoteService</text>
+  <text x="380" y="514" class="mono">create(...)</text>
+
+  <rect x="350" y="615" width="190" height="82" class="box repo"/>
+  <text x="380" y="648" class="label">Repository</text>
+  <text x="380" y="674" class="mono">save(note)</text>
+
+  <rect x="590" y="615" width="130" height="82" class="box db"/>
+  <text x="625" y="648" class="label">MongoDB</text>
+  <text x="612" y="674" class="mono">notes</text>
+
+  <path class="arrow" d="M285 331 H330"/>
+  <path class="arrow" d="M540 331 H570"/>
+  <path class="arrow" d="M445 372 V435"/>
+  <path class="arrow" d="M445 537 V595"/>
+  <path class="arrow" d="M540 656 H570"/>
+
+  <rect x="115" y="720" width="215" height="38" class="pill"/>
+  <text x="139" y="744" class="pill-text">1 request = 1 document</text>
+
+  <rect x="355" y="720" width="255" height="38" class="pill"/>
+  <text x="379" y="744" class="pill-text">write path is only single-create</text>
+
+  <rect x="830" y="145" width="700" height="650" class="panel panel-after"/>
+  <text x="870" y="195" class="heading">После</text>
+  <text x="870" y="225" class="small">Появляется дополнительный endpoint и отдельный массовый путь записи.</text>
+
+  <rect x="875" y="275" width="170" height="82" class="box client"/>
+  <text x="905" y="308" class="label">HTTP client</text>
+  <text x="905" y="334" class="mono">POST /notes</text>
+
+  <rect x="1110" y="275" width="190" height="82" class="box controller"/>
+  <text x="1140" y="308" class="label">NoteController</text>
+  <text x="1140" y="334" class="small">single create</text>
+
+  <rect x="1350" y="275" width="130" height="82" class="box batch"/>
+  <text x="1378" y="308" class="label">DTO</text>
+  <text x="1370" y="334" class="mono">NoteRequest</text>
+
+  <rect x="1110" y="405" width="190" height="82" class="box service"/>
+  <text x="1140" y="438" class="label">NoteService</text>
+  <text x="1140" y="464" class="mono">create(...)</text>
+
+  <rect x="1110" y="535" width="190" height="82" class="box repo"/>
+  <text x="1140" y="568" class="label">Repository</text>
+  <text x="1140" y="594" class="mono">save(note)</text>
+
+  <path class="arrow" d="M1045 316 H1090"/>
+  <path class="arrow" d="M1300 316 H1330"/>
+  <path class="arrow" d="M1205 357 V385"/>
+  <path class="arrow" d="M1205 487 V515"/>
+
+  <rect x="875" y="435" width="170" height="82" class="box client"/>
+  <text x="905" y="468" class="label">HTTP client</text>
+  <text x="897" y="494" class="mono">POST /notes/batch</text>
+
+  <rect x="1110" y="665" width="190" height="82" class="box controller"/>
+  <text x="1140" y="698" class="label">NoteController</text>
+  <text x="1140" y="724" class="small">batch create</text>
+
+  <rect x="1350" y="665" width="130" height="82" class="box batch"/>
+  <text x="1378" y="698" class="label">DTO</text>
+  <text x="1365" y="724" class="mono">List&lt;NoteRequest&gt;</text>
+
+  <rect x="875" y="665" width="170" height="82" class="box service"/>
+  <text x="905" y="698" class="label">NoteService</text>
+  <text x="899" y="724" class="mono">createBatch(...)</text>
+
+  <rect x="875" y="560" width="170" height="82" class="box repo"/>
+  <text x="905" y="593" class="label">Bulk write</text>
+  <text x="902" y="619" class="mono">saveAll / insertMany</text>
+
+  <rect x="1350" y="535" width="130" height="82" class="box db"/>
+  <text x="1385" y="568" class="label">MongoDB</text>
+  <text x="1372" y="594" class="mono">notes</text>
+
+  <path class="batch-arrow" d="M1045 476 H1090 V706 H1110"/>
+  <path class="batch-arrow" d="M1300 706 H1330"/>
+  <path class="batch-arrow" d="M1110 706 H1065 H1045"/>
+  <path class="batch-arrow" d="M960 665 V642"/>
+  <path class="batch-arrow" d="M1045 601 H1330"/>
+  <path class="arrow" d="M1300 576 H1330"/>
+
+  <path class="muted-line" d="M830 632 H1530"/>
+  <text x="870" y="830" class="caption">Что меняется:</text>
+  <rect x="995" y="807" width="145" height="36" class="pill"/>
+  <text x="1017" y="830" class="pill-text">new endpoint</text>
+  <rect x="1160" y="807" width="165" height="36" class="pill"/>
+  <text x="1182" y="830" class="pill-text">batch service method</text>
+  <rect x="1345" y="807" width="130" height="36" class="pill"/>
+  <text x="1367" y="830" class="pill-text">bulk insert</text>
+
+  <rect x="70" y="825" width="700" height="70" class="panel panel-note"/>
+  <text x="110" y="866" class="caption">Схема БД:</text>
+  <text x="220" y="866" class="small">collection `notes` и индексы остаются прежними; меняется способ записи документов.</text>
+</svg>

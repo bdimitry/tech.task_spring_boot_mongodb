@@ -1,20 +1,27 @@
 package com.example.test.service;
 
 import com.example.test.BaseMongoIT;
-import com.example.task.dto.NoteRequest;
-import com.example.task.dto.NoteResponse;
-import com.example.task.dto.NoteStatsResponse;
-import com.example.task.dto.NotesPageResponse;
-import com.example.task.model.Tag;
-import com.example.task.repository.NoteRepository;
+import com.example.task.DemoApplication;
+import com.example.task.notes.dto.NoteBatchResponse;
+import com.example.task.notes.dto.NoteRequest;
+import com.example.task.notes.dto.NoteResponse;
+import com.example.task.notes.dto.NoteStatsResponse;
+import com.example.task.notes.dto.NotesPageResponse;
+import com.example.task.notes.model.Tag;
+import com.example.task.notes.repository.NoteRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.client.TestRestTemplate;
+import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.http.*;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.annotation.DirtiesContext;
 
+import java.net.URI;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -25,11 +32,14 @@ import static org.assertj.core.api.Assertions.assertThat;
  * <p>
  * The tests call HTTP endpoints and verify MongoDB persistence through Testcontainers.
  */
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@SpringBootTest(classes = DemoApplication.class, webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@ActiveProfiles("test")
+@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class NoteControllerIT extends BaseMongoIT {
 
     @Autowired TestRestTemplate rest;
     @Autowired NoteRepository repo;
+    @Autowired MongoTemplate mongoTemplate;
 
     private static final String U1 = "u1";
     private static final String U2 = "u2";
@@ -87,6 +97,87 @@ class NoteControllerIT extends BaseMongoIT {
         ResponseEntity<String> resp = rest.postForEntity(
                 baseUrl(U1),
                 new HttpEntity<>(rawJson, headers),
+                String.class
+        );
+
+        assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+    }
+
+    @Test
+    void create_shouldReturnEncodedLocation_whenUserIdContainsSpace() {
+        var req = new NoteRequest("title", "text", Set.of(Tag.BUSINESS));
+
+        ResponseEntity<NoteResponse> resp = rest.postForEntity(
+                URI.create("/v1/users/user%20one/notes"),
+                req,
+                NoteResponse.class
+        );
+
+        assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        assertThat(resp.getHeaders().getLocation()).isNotNull();
+        assertThat(resp.getHeaders().getLocation().getRawPath())
+                .startsWith("/v1/users/user%20one/notes/");
+    }
+
+    @Test
+    void createBatch_shouldReturn201_andPersistAllNotesForUser() {
+        Map<String, Object> req = Map.of(
+                "notes",
+                List.of(
+                        Map.of("title", "batch 1", "text", "first text", "tags", List.of("BUSINESS")),
+                        Map.of("title", "batch 2", "text", "second text", "tags", List.of("PERSONAL", "IMPORTANT"))
+                )
+        );
+
+        ResponseEntity<NoteBatchResponse> resp = rest.postForEntity(baseUrl(U1) + "/batch", req, NoteBatchResponse.class);
+
+        assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.CREATED);
+        assertThat(resp.getBody()).isNotNull();
+        assertThat(resp.getBody().createdCount()).isEqualTo(2);
+
+        List<NoteResponse> items = resp.getBody().items();
+        assertThat(items).hasSize(2);
+        assertThat(items).extracting(NoteResponse::title).containsExactly("batch 1", "batch 2");
+        assertThat(items).allMatch(item -> U1.equals(item.userId()));
+        assertThat(items).allMatch(item -> item.id() != null);
+        assertThat(items).extracting(NoteResponse::createdDate).containsOnly(items.get(0).createdDate());
+
+        assertThat(repo.findAll()).hasSize(2);
+        assertThat(repo.findAll()).allMatch(note -> U1.equals(note.getUserId()));
+    }
+
+    @Test
+    void createBatch_shouldReturn400_whenNotesListIsEmpty() {
+        ResponseEntity<String> resp = rest.postForEntity(
+                baseUrl(U1) + "/batch",
+                Map.of("notes", List.of()),
+                String.class
+        );
+
+        assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(repo.findAll()).isEmpty();
+    }
+
+    @Test
+    void createBatch_shouldReturn400_andPersistNothing_whenAnyItemIsInvalid() {
+        Map<String, Object> req = Map.of(
+                "notes",
+                List.of(
+                        Map.of("title", "valid", "text", "first text", "tags", List.of("BUSINESS")),
+                        Map.of("title", "   ", "text", "second text", "tags", List.of("PERSONAL"))
+                )
+        );
+
+        ResponseEntity<String> resp = rest.postForEntity(baseUrl(U1) + "/batch", req, String.class);
+
+        assertThat(resp.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+        assertThat(repo.findAll()).isEmpty();
+    }
+
+    @Test
+    void list_shouldReturn400_whenPageSizeExceedsLimit() {
+        ResponseEntity<String> resp = rest.getForEntity(
+                baseUrl(U1) + "?page=0&size=101",
                 String.class
         );
 
@@ -236,6 +327,15 @@ class NoteControllerIT extends BaseMongoIT {
 
         assertThat(page.items()).extracting(NoteResponse::id).containsExactly(id3, id2, id1);
         assertThat(page.items()).allMatch(n -> n.text() == null);
+    }
+
+    @Test
+    void mongo_shouldCreateIndexesForListQueries() {
+        List<String> indexNames = mongoTemplate.indexOps("notes").getIndexInfo().stream()
+                .map(indexInfo -> indexInfo.getName())
+                .toList();
+
+        assertThat(indexNames).contains("user_created_idx", "user_tags_created_idx");
     }
 
     private String create(String userId, String title, String text, Set<Tag> tags) {
