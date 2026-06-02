@@ -1,4 +1,4 @@
-package com.example.task.nplusone.model;
+package com.example.task.library.model;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -10,7 +10,7 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
 @Entity
-@Table(name = "nplusone_books")
+@Table(name = "library_books")
 public class Book {
 
     @Id

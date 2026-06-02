@@ -1,17 +1,17 @@
-package com.example.task.nplusone.service;
+package com.example.task.library.service;
 
-import com.example.task.nplusone.model.Author;
-import com.example.task.nplusone.model.Book;
-import com.example.task.nplusone.repository.AuthorRepository;
+import com.example.task.library.model.Author;
+import com.example.task.library.model.Book;
+import com.example.task.library.repository.AuthorRepository;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 @Component
-public class NPlusOneDemoData {
+public class LibrarySeedData {
 
     private final AuthorRepository authorRepository;
 
-    public NPlusOneDemoData(AuthorRepository authorRepository) {
+    public LibrarySeedData(AuthorRepository authorRepository) {
         this.authorRepository = authorRepository;
     }
 

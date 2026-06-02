@@ -15,7 +15,7 @@ public abstract class BaseMongoIT {
 
     @Container
     static final PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>("postgres:16")
-            .withDatabaseName("nplusone_test")
+            .withDatabaseName("library_test")
             .withUsername("test")
             .withPassword("test");
 

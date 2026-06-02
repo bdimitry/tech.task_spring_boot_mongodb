@@ -1,4 +1,4 @@
-package com.example.task.nplusone.model;
+package com.example.task.library.model;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
@@ -13,7 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@Table(name = "nplusone_authors")
+@Table(name = "library_authors")
 public class Author {
 
     @Id
